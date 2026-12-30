@@ -1,0 +1,44 @@
+{
+  "apiVersion": "puddleworks.dev/factory-profile/v1",
+  "kind": "FactoryProfile",
+  "extension": "@puddleworks/file-hash-manifest",
+  "home": {
+    "for": "Create a stable SHA-256 manifest of named files, folders or the files of a git commit, and check the same set later against a pinned manifest, reporting missing, extra and changed files.",
+    "never": [
+      "Never signing manifests",
+      "Never changing the hashed files"
+    ]
+  },
+  "methods": [
+    {
+      "name": "run",
+      "model": "extensions/models/file_hash_manifest.ts",
+      "workflow": "workflows/workflow-file-hash-manifest.yaml",
+      "readOnly": false,
+      "serves": [
+        "f9b199ab-994a-49eb-8ab7-aabf9b60825d"
+      ]
+    }
+  ],
+  "newMethods": {
+    "model": "extensions/models/file_hash_manifest.ts",
+    "workflow": "workflows/",
+    "tests": "extensions/models/file_hash_manifest_test.ts"
+  },
+  "reuse": [],
+  "fixtures": [],
+  "invariants": [
+    {
+      "id": "INV1",
+      "text": "Never signing manifests"
+    },
+    {
+      "id": "INV2",
+      "text": "Never changing the hashed files"
+    },
+    {
+      "id": "INV3",
+      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour"
+    }
+  ]
+}

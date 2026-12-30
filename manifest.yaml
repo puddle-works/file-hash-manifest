@@ -1,0 +1,15 @@
+manifestVersion: 1
+name: "@puddleworks/file-hash-manifest"
+version: "2026.12.30.1"
+description: "Create a stable SHA-256 manifest of named files, folders or the files of a git commit, and check the same set later against a pinned manifest, reporting missing, extra and changed files."
+repository: "https://github.com/puddle-works/file-hash-manifest"
+license: MIT
+visibility: public
+additionalFiles:
+  - README.md
+  - LICENSE
+  - file-hash-manifest.app-definition.json
+models:
+  - file_hash_manifest.ts
+workflows:
+  - workflow-file-hash-manifest.yaml

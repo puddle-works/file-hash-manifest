@@ -1,0 +1,92 @@
+{
+  "format": "puddleworks.dev/outcome-spec/v1",
+  "request": {
+    "id": "f9b199ab-994a-49eb-8ab7-aabf9b60825d",
+    "title": "Create and verify file hash manifests",
+    "initialDescription": "(on the request's page)",
+    "currentProcess": "(on the request's page)",
+    "url": "http://127.0.0.1:3002/requests/f9b199ab-994a-49eb-8ab7-aabf9b60825d"
+  },
+  "specification": {
+    "version": 1,
+    "kind": "app",
+    "problemStatement": "Agents hash named files, folders or commit inputs by hand with sha256sum, and compare them with pinned values in loose text files.",
+    "desiredOutcome": "A swamp behavior, @puddleworks/file-hash-manifest, that creates a hash manifest for named files, folders or a commit's inputs, and later checks the same set against a pinned manifest, reporting missing, extra and changed content.",
+    "scope": {
+      "in": [
+        "Creating a manifest of sha256 hashes for named files or folders, sorted and stable",
+        "A tree hash over the whole manifest",
+        "Checking against a pinned manifest: missing, extra and changed files",
+        "A dated result in swamp data"
+      ],
+      "out": [
+        "Signing manifests",
+        "Changing the hashed files"
+      ]
+    },
+    "constraints": [
+      "Read-only: changes nothing outside its own throwaway folder and stored results",
+      "Records, findings and output hold no email addresses, home-folder paths, host names, account names or secret values",
+      "Answered without calling any model",
+      "The package's README explains in plain language what it is for and how to use it, and significant decisions are recorded as ADRs in docs/adr/NNNN-title.md with Status, Context, Decision and Consequences"
+    ],
+    "assumptions": [
+      "Owner choice: The owner agreed this batch himself in the Capture lane at 14:17Z on 29 Dec (\"Agree batch A\"); the lane wrote this spec from the draft's own text"
+    ],
+    "acceptanceCriteria": [
+      {
+        "id": "AC1",
+        "text": "Creating a manifest twice for the same files gives the same bytes and tree hash"
+      },
+      {
+        "id": "AC2",
+        "text": "One changed, one missing and one extra file are each reported by name and kind"
+      },
+      {
+        "id": "AC3",
+        "text": "The hashed files are unchanged afterwards"
+      }
+    ],
+    "recipe": {
+      "examples": [],
+      "pieces": [],
+      "whenEmpty": "",
+      "candidateExtensions": []
+    },
+    "effects": {
+      "kind": "read",
+      "changes": []
+    },
+    "risk": "low",
+    "complexity": "small",
+    "security": [
+      "Needs no credential"
+    ],
+    "approvers": [
+      "Nobody else for the spec. Building needs the portfolio manager's admission, and any publish goes through the portfolio manager under the owner's rules."
+    ],
+    "environment": "An orb or the owner's Mac with swamp",
+    "operationalExpectations": [
+      "Run on demand; nothing is scheduled",
+      "the owner looks after it"
+    ],
+    "changeSummary": "Spec from draft text, the owner 14:17Z batch A"
+  },
+  "agreement": {
+    "agreedBy": {
+      "name": "Owner",
+      "email": ""
+    },
+    "agreedAt": "2026-12-29T14:22:47.151Z",
+    "specHash": "a9313e8e27a68007ba54e4e77526376fc435cc8b08ca950188fb1df03cbf6616"
+  },
+  "participants": [
+    {
+      "role": "outcome_owner",
+      "name": "Owner",
+      "email": ""
+    }
+  ],
+  "openQuestions": [],
+  "exportedAt": "2026-12-30T16:53:03.048Z"
+}

@@ -77,3 +77,69 @@ It holds one puddle: one extension with one bounded purpose.
 
 [adr]: https://github.com/puddle-works/puddleworks-apps/blob/main/docs/adr/ADR-004-one-repo-per-puddle.md
 [ui]: https://github.com/puddle-works/puddleworks-capture/blob/main/docs/adr/ADR-006-preact-on-the-server.md
+
+<!-- BEGIN puddleworks-factory app section -->
+# file-hash-manifest
+
+Create and verify file hash manifests. Built by puddleworks-factory from the app spec `file-hash-manifest`;
+the specification below was agreed before it was handed over.
+
+Spec: [where it was agreed](http://127.0.0.1:3002/requests/f9b199ab-994a-49eb-8ab7-aabf9b60825d), version 1, hash `a9313e8e27a68007ba54e4e77526376fc435cc8b08ca950188fb1df03cbf6616`.
+
+## Bounded purpose
+
+Create a stable SHA-256 manifest of named files, folders or the files of a git commit, and check the same set later against a pinned manifest, reporting missing, extra and changed files.
+
+## Inputs (the run form)
+
+- `root` (string, required) — The folder the paths are read from and named relative to. With commit, a folder inside a git checkout.
+- `paths` (string, `"."`) — Files and folders to hash, relative to root, separated by commas or new lines; a folder means every file under it, and .git folders are skipped. The default, ., is all of root.
+- `commit` (string, empty) — A commit, tag or branch of the git checkout root is in. When given, the files are read as they are in that commit instead of on disk. Empty reads the files on disk.
+- `pinned` (string, empty) — The path of a pinned manifest to check against, in sha256sum format, such as one saved from an earlier result or written by sha256sum. Empty only creates the manifest.
+
+## Settings (set once per model instance)
+
+None.
+
+## Output
+
+One dated record in swamp data for each run: the manifest in sha256sum format (one ./path line per file, sorted by path), its file count and tree hash (the SHA-256 of the manifest bytes); with pinned, also each missing, extra and changed file by name and kind, and whether the set matches.
+
+## Out of scope
+
+- Signing manifests
+- Changing the hashed files
+
+Anything on this list, or anything beyond the purpose above, needs a new
+spec. Do not add it here, and do not add permissions or secrets the
+settings above do not name.
+
+## Finishing the draft
+
+1. Replace the `run` stub in `extensions/models/file_hash_manifest.ts` with the
+   real behaviour. Keep the argument names: the workflow and the run form
+   depend on them.
+2. Give `ResultSchema.items` the shape of the output above, and add tests for
+   the behaviour to `extensions/models/file_hash_manifest_test.ts`. Leave the
+   generated tests as they are: they stub `run`, so they keep passing. Tests
+   of the behaviour call `run` directly with working settings.
+3. If the tests need permissions (`--allow-read`, `--allow-net`, …), add the
+   same flags to the "Test it" command in `README.md` and to the test commands
+   in `.github/workflows/ci.yml`, and, if the repo has a `Makefile`, to its
+   `test` target.
+4. `deno check` and `deno test` must pass before review.
+
+A web UI is Preact rendered on the server, written with `h()` in `.ts`,
+because the swamp registry rejects `.tsx`. The Factory's viewer works this
+way.
+
+## Builder profile
+
+`spec/factory.json` is this app's builder profile: what the extension is the
+home for, its methods and what each serves, where new code goes, what
+to reuse, its test fixtures and its invariants. Read it before changing the
+app, complete the starter the draft wrote, and keep it true as the app
+changes; readiness checks it. The Factory's
+`docs/contracts/factory-profile.md` says what each field holds.
+
+<!-- END puddleworks-factory app section -->

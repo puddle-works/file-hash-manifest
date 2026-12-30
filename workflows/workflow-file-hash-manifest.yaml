@@ -1,0 +1,50 @@
+id: 7ac9752a-94bb-4477-8e99-140a49ca1e38
+name: "@puddleworks/file-hash-manifest"
+description: "Create a stable SHA-256 manifest of named files, folders or the files of a git commit, and check the same set later against a pinned manifest, reporting missing, extra and changed files."
+version: 1
+tags:
+  puddle: "true"
+  maxReruns: "5"
+  maxWallClock: "30m"
+
+inputs:
+  type: object
+  properties:
+    root:
+      type: string
+      description: "The folder the paths are read from and named relative to. With commit, a folder inside a git checkout."
+    paths:
+      type: string
+      description: "Files and folders to hash, relative to root, separated by commas or new lines; a folder means every file under it, and .git folders are skipped. The default, ., is all of root."
+      default: "."
+    commit:
+      type: string
+      description: "A commit, tag or branch of the git checkout root is in. When given, the files are read as they are in that commit instead of on disk. Empty reads the files on disk."
+      default: ""
+    pinned:
+      type: string
+      description: "The path of a pinned manifest to check against, in sha256sum format, such as one saved from an earlier result or written by sha256sum. Empty only creates the manifest."
+      default: ""
+  required:
+    - root
+
+jobs:
+  - name: main
+    description: "Run file-hash-manifest once with the user's inputs."
+    dependsOn: []
+    weight: 0
+    steps:
+      - name: run
+        description: "One dated record in swamp data for each run: the manifest in sha256sum format (one ./path line per file, sorted by path), its file count and tree hash (the SHA-256 of the manifest bytes); with pinned, also each missing, extra and changed file by name and kind, and whether the set matches."
+        dependsOn: []
+        weight: 0
+        allowFailure: false
+        task:
+          type: model_method
+          modelIdOrName: file-hash-manifest-model
+          methodName: run
+          inputs:
+            root: ${{ inputs.root }}
+            paths: ${{ inputs.paths }}
+            commit: ${{ inputs.commit }}
+            pinned: ${{ inputs.pinned }}
