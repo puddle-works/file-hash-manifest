@@ -1,0 +1,27 @@
+{
+  "criteria": [
+    {
+      "id": "AC1",
+      "tests": [
+        "AC1: the same files give the same manifest bytes and tree hash",
+        "AC1: overlapping paths give one line per file, and the manifest reads back as pinned",
+        "AC1: the order and spelling of paths don't change the manifest",
+        "AC1: the tree hash equals find | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum, and sha256sum -c reads the manifest",
+        "AC1: no files gives an empty manifest and the hash of nothing"
+      ]
+    },
+    {
+      "id": "AC2",
+      "tests": [
+        "AC2: one changed, one missing and one extra file are reported by name and kind",
+        "AC2: a pinned file in sha256sum's own form reads the same"
+      ]
+    },
+    {
+      "id": "AC3",
+      "tests": [
+        "AC3: the hashed files and the git state are unchanged afterwards"
+      ]
+    }
+  ]
+}

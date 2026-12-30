@@ -1,0 +1,22 @@
+{
+  "extension": "@puddleworks/file-hash-manifest",
+  "version": "2026.12.30.1",
+  "reviewedAt": "2026-12-30T17:51:01Z",
+  "dimensions": [
+    { "id": "credentials-secrets", "verdict": "pass", "note": "Round 2: the only new output is git's stderr in the 'not in a git checkout' error. It goes through scrub() twice (in git() and again in fromCommit), so a home path shows as ~. No setting, credential or network was added. Otherwise carried from round 1." },
+    { "id": "logging-quality", "verdict": "pass", "note": "Round 2: the root error now says why, e.g. '(git rev-parse failed: fatal: not a git repository …)'. A root the commit doesn't hold now shows as '1 not found' in the summary, where before it gave a silent empty manifest. The model still logs nothing itself, as the repo does." },
+    { "id": "error-handling", "verdict": "pass", "note": "Round 2: FHM-4 is fixed (the cause is kept, scrubbed, and tested against git's C-locale text). FHM-1 is fixed (an escaped CRLF line now reads). The missing-blob refusal is now tested (FHM-5). Every refusal still throws before writeResource. Low FHM2-2: a trailing CR is always read as a line end, so a name truly ending in CR in a shasum-style pin is misread." },
+    { "id": "testing-completeness", "verdict": "pass", "note": "Round 2: 38 tests pass (make test, run by the reviewer on macOS). Five new tests, one for each of FHM-1 to FHM-5, and each would fail on 0f2ad96's code. AC1 to AC3 are mapped to tests that still exist. Low FHM2-1: no test for a root folder that holds only the left-out pinned file in commit mode, which is now reported as not found." },
+    { "id": "idempotency-resilience", "verdict": "pass", "note": "Carried from round 1. The change adds no state, and the run stays read-only and deterministic." },
+    { "id": "api-contracts", "verdict": "pass", "note": "Round 2: the input contract for paths is narrowed correctly: only '~' and '~/…' are refused, because paths are never home-expanded, which matches expandHome for root and pinned. Pinned parsing still accepts sha256sum's escaped form, now with CRLF too. git output checks are unchanged." },
+    { "id": "resource-management", "verdict": "pass", "note": "Carried from round 1. The cat-file child handling is unchanged, and the new missing-blob test exercises its finally path; it passes with no leak report from Deno's test sanitizers." },
+    { "id": "published-surface-hygiene", "verdict": "pass", "note": "Round 2: the ADR 0002 addition and the new tests use made-up names only (a.txt, later/, ~notes.txt, x\\y.txt). The diff has no home path, email or host." },
+    { "id": "schema-strictness", "verdict": "pass", "note": "Carried from round 1. No schema changed." },
+    { "id": "lifetime-gc", "verdict": "pass", "note": "Carried from round 1. The result resource is still lifetime infinite with garbageCollection 20." },
+    { "id": "crud-completeness", "verdict": "na", "note": "Carried from round 1. There is one read-only run method; it is not a CRUD lifecycle." },
+    { "id": "preflight-checks", "verdict": "na", "note": "Carried from round 1. There is no mutating method." },
+    { "id": "instance-names", "verdict": "pass", "note": "Carried from round 1. There is one spec and one method, writing the one instance 'result'." },
+    { "id": "data-access", "verdict": "na", "note": "Carried from round 1. No method reads back stored state." },
+    { "id": "version-upgrades", "verdict": "na", "note": "Carried from round 1. This is the first version, 2026.12.30.1, and the version is unchanged in this round." }
+  ]
+}
