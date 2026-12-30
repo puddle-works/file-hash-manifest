@@ -399,6 +399,7 @@ function gitEnv(): Record<string, string> {
 }
 
 async function git(root: string, args: string[]): Promise<Uint8Array> {
+  // swamp-quality-ignore deno-command: commit mode reads a commit through git, read-only (ls-tree, cat-file, rev-parse); arguments are passed as an array, never through a shell
   const out = await new Deno.Command("git", {
     args: ["-C", root, ...GIT_READ, ...args],
     clearEnv: true,
@@ -558,6 +559,7 @@ async function fromCommit(
     }
   }
   if (blobs.length > 0) {
+    // swamp-quality-ignore deno-command: commit mode reads a commit through git, read-only (ls-tree, cat-file, rev-parse); arguments are passed as an array, never through a shell
     const child = new Deno.Command("git", {
       args: ["-C", root, ...GIT_READ, "cat-file", "--batch"],
       clearEnv: true,
