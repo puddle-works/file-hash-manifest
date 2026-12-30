@@ -188,7 +188,7 @@ function namedPaths(paths: string): string[] {
   for (const raw of paths.split(/[,\n]/)) {
     const part = raw.trim();
     if (!part) continue;
-    if (part.startsWith("/") || part.startsWith("~")) {
+    if (part.startsWith("/") || part === "~" || part.startsWith("~/")) {
       throw new Error(`The path "${scrub(part)}" must be relative to root.`);
     }
     const n = normalise(part);
@@ -470,8 +470,11 @@ async function fromCommit(
   try {
     prefix = decoder.decode(await git(root, ["rev-parse", "--show-prefix"]))
       .trim();
-  } catch {
-    throw new Error(`root ${tilde(root)} is not in a git checkout.`);
+  } catch (e) {
+    const why = e instanceof Error ? scrub(e.message) : "";
+    throw new Error(
+      `root ${tilde(root)} is not in a git checkout${why ? ` (${why})` : ""}.`,
+    );
   }
   let id = "";
   if (!commit.startsWith("-")) {
@@ -548,6 +551,10 @@ async function fromCommit(
       found.notFound.push(rel);
     }
   }
+  // A root folder the commit doesn't hold: git lists nothing under it.
+  if (prefix && named.includes("") && listed.length === 0) {
+    found.notFound.push(".");
+  }
   found.attributes = blobs.some((b) =>
     b.path.split("/").pop() === ".gitattributes"
   );
@@ -610,9 +617,9 @@ async function readPinned(path: string): Promise<Map<string, string>> {
   const lines = text.split("\n");
   if (lines[lines.length - 1] === "") lines.pop();
   lines.forEach((raw, i) => {
-    const text = raw.endsWith("\r") && !raw.startsWith("\\")
-      ? raw.slice(0, -1)
-      : raw;
+    // A name holding a CR is written escaped as \r, so a trailing CR is
+    // always a CRLF line end.
+    const text = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
     if (text.trim() === "") return;
     const m = /^(\\?)([0-9a-fA-F]{64}) [ *](.+)$/.exec(text);
     if (!m) {

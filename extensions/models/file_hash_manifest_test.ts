@@ -825,3 +825,57 @@ Deno.test("commit mode leaves out a committed pinned file under root too", async
   assertEquals(got.check?.matches, true);
   assertMatch(got.summary, /pinned manifest left out/);
 });
+
+Deno.test("a pinned file with CRLF line ends reads the same, escaped names too", async () => {
+  const root = await tree({ "a.txt": "alpha\n", "x\\y.txt": "xy\n" });
+  const got = await manifest({ root });
+  const crlf = got.manifest.replaceAll("\n", "\r\n");
+  const check = (await manifest({ root, pinned: await pinned(crlf) })).check!;
+  assertEquals(check.matches, true);
+});
+
+Deno.test("commit mode lists a root the commit doesn't hold as not found", async () => {
+  const root = await repo({ "a.txt": "alpha\n" });
+  await Deno.mkdir(`${root}/later`);
+  await Deno.writeTextFile(`${root}/later/b.txt`, "b\n");
+  const got = await manifest({ root: `${root}/later`, commit: "HEAD" });
+  assertEquals(got.files, 0);
+  assertEquals(got.notFound, ["."]);
+  assertMatch(got.summary, /1 not found/);
+});
+
+Deno.test("a relative name that starts with ~ is a name, not the home folder", async () => {
+  const root = await tree({ "~notes.txt": "n\n", "a.txt": "alpha\n" });
+  const got = await manifest({ root, paths: "~notes.txt" });
+  assertEquals(got.files, 1);
+  for (const paths of ["~", "~/a.txt"]) {
+    await assertRejects(() => manifest({ root, paths }), Error, "relative");
+  }
+});
+
+Deno.test("a root git can't read says why", async () => {
+  const root = await tree({ "a.txt": "alpha\n" });
+  const err = await assertRejects(
+    () => manifest({ root, commit: "HEAD" }),
+    Error,
+    "is not in a git checkout",
+  );
+  assertMatch(err.message, /not a git repository/i);
+});
+
+Deno.test("commit mode fails on a blob that isn't in the local object store, naming the file", async () => {
+  const root = await repo({ "a.txt": "alpha\n", "sub/b.txt": "beta\n" });
+  const oid = dec.decode(
+    (await new Deno.Command("git", {
+      args: ["-C", root, "rev-parse", "HEAD:sub/b.txt"],
+      env: { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" },
+      stdout: "piped",
+    }).output()).stdout,
+  ).trim();
+  await Deno.remove(`${root}/.git/objects/${oid.slice(0, 2)}/${oid.slice(2)}`);
+  await assertRejects(
+    () => manifest({ root, commit: "HEAD" }),
+    Error,
+    "./sub/b.txt is not in the local object store",
+  );
+});

@@ -40,3 +40,5 @@ inherits.
 - A named path that goes through a symbolic link is listed in `skipped` on
   disk, but in `notFound` in commit mode: `git ls-tree` lists nothing under a
   link. Either way nothing through the link is hashed.
+- A root folder the commit doesn't hold (one added later, or a typo) is
+  listed as `.` in `notFound`, not given as an empty manifest without a word.
