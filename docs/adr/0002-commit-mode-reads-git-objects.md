@@ -37,3 +37,6 @@ inherits.
   summary says when the commit has a `.gitattributes`.
 - In a partial clone a missing blob fails the run, naming the file,
   instead of being fetched.
+- A named path that goes through a symbolic link is listed in `skipped` on
+  disk, but in `notFound` in commit mode: `git ls-tree` lists nothing under a
+  link. Either way nothing through the link is hashed.

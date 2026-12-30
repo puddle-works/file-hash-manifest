@@ -44,11 +44,14 @@ swamp extension pull @puddleworks/file-hash-manifest
 swamp model create @puddleworks/file-hash-manifest file-hash-manifest-model
 ```
 
-Make a manifest of a whole folder, or of some files and folders in it:
+Make a manifest of a whole folder, or of some files and folders in it. Keep
+the quotes round an input that starts with `~`: bash expands an unquoted `~`
+after `=`, and swamp then keeps your home folder's full path in its own run
+records.
 
 ```bash
-swamp workflow run @puddleworks/file-hash-manifest --input root=~/work/kit
-swamp workflow run @puddleworks/file-hash-manifest --input root=~/work/kit --input "paths=src, README.md"
+swamp workflow run @puddleworks/file-hash-manifest --input 'root=~/work/kit'
+swamp workflow run @puddleworks/file-hash-manifest --input 'root=~/work/kit' --input 'paths=src, README.md'
 ```
 
 Read the result, and save its manifest as the pinned file. Keep the pinned
@@ -66,7 +69,7 @@ swamp data query 'modelName == "file-hash-manifest-model" && name == "result"' \
 Later, check the same files against it:
 
 ```bash
-swamp workflow run @puddleworks/file-hash-manifest --input root=~/work/kit --input pinned=~/pins/kit.sha256
+swamp workflow run @puddleworks/file-hash-manifest --input 'root=~/work/kit' --input 'pinned=~/pins/kit.sha256'
 swamp data query 'modelName == "file-hash-manifest-model" && name == "result"' \
   --select content --single --json | jq '.items[0] | {summary, matches: .check.matches, differences: .check.differences}'
 ```
@@ -79,7 +82,7 @@ written by `sha256sum` works as the pinned file too.
 To hash a folder as a commit holds it, give the commit, a tag or a branch:
 
 ```bash
-swamp workflow run @puddleworks/file-hash-manifest --input root=~/work/repo/kit --input commit=v1.2.0
+swamp workflow run @puddleworks/file-hash-manifest --input 'root=~/work/repo/kit' --input commit=v1.2.0
 ```
 
 ### What to know
@@ -91,7 +94,8 @@ swamp workflow run @puddleworks/file-hash-manifest --input root=~/work/repo/kit 
 - **Tree hash.** The SHA-256 of the manifest's bytes. For a whole folder with
   at least one file it equals
   `find . -name .git -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`
-  with GNU `sha256sum`. An empty set has an empty manifest and the SHA-256 of
+  with GNU `sha256sum`, apart from what is skipped or left out (below), which
+  `find` would list. An empty set has an empty manifest and the SHA-256 of
   nothing.
 - **Skipped.** `.git` folders are never read, nor a `.swamp` folder that has
   a `.swamp.yaml` beside it (swamp's own data, which changes on every run). Symbolic links (and paths

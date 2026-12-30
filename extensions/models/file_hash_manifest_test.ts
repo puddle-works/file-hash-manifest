@@ -145,8 +145,10 @@ async function have(cmd: string) {
     })
       .output();
     return true;
-  } catch {
-    return false;
+  } catch (e) {
+    // Only a program that isn't installed counts as missing, and never in CI.
+    if (e instanceof Deno.errors.NotFound && !Deno.env.get("CI")) return false;
+    throw e;
   }
 }
 

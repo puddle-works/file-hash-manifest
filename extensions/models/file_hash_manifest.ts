@@ -19,8 +19,9 @@
  * `git cat-file`, with optional locks and hooks off. The manifest is in
  * sha256sum format, so `sha256sum -c` reads it, and its tree hash (the
  * SHA-256 of the manifest bytes) equals that of
- * `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum` for a
- * whole folder. Paths in the record are relative to root, and root and the
+ * `find . -name .git -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`
+ * for a whole folder with at least one file, apart from what is skipped or
+ * left out. Paths in the record are relative to root, and root and the
  * pinned file are shown with the home folder as `~`.
  *
  * @module
