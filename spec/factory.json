@@ -14,7 +14,7 @@
       "name": "run",
       "model": "extensions/models/file_hash_manifest.ts",
       "workflow": "workflows/workflow-file-hash-manifest.yaml",
-      "readOnly": false,
+      "readOnly": true,
       "serves": [
         "f9b199ab-994a-49eb-8ab7-aabf9b60825d"
       ]
@@ -25,8 +25,18 @@
     "workflow": "workflows/",
     "tests": "extensions/models/file_hash_manifest_test.ts"
   },
-  "reuse": [],
-  "fixtures": [],
+  "reuse": [
+    {
+      "path": "extensions/models/file_hash_manifest.ts",
+      "what": "fromDisk and fromCommit read a file set; render writes the manifest; readPinned and compare do the check; tilde and scrub keep home paths out"
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "extensions/models/file_hash_manifest_test.ts",
+      "what": "tree() makes a temp folder from a map of path to text, repo() and commitAll() a temp git repo, pinned() a pinned file outside root, snapshot() every entry with bytes and times"
+    }
+  ],
   "invariants": [
     {
       "id": "INV1",
@@ -34,11 +44,23 @@
     },
     {
       "id": "INV2",
-      "text": "Never changing the hashed files"
+      "text": "Never changing the hashed files: files, folders and .git are byte for byte and time for time the same after any run (test: AC3: the hashed files and the git state are unchanged afterwards)"
     },
     {
       "id": "INV3",
-      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour"
+      "text": "Existing methods, inputs, settings and workflows keep their names and behaviour (tests: run arguments are exactly the specification inputs; run writes one result resource)"
+    },
+    {
+      "id": "INV4",
+      "text": "The same files always give the same manifest bytes and tree hash, equal to the find | LC_ALL=C sort -z | xargs -0 sha256sum pipeline (tests: AC1)"
+    },
+    {
+      "id": "INV5",
+      "text": "No record or error holds a home-folder path: root and pinned are shown with ~, every other path is relative to root (tests: the record and the errors show the home folder as ~; ~ stands for the home folder by its path and by its real path)"
+    },
+    {
+      "id": "INV6",
+      "text": "Nothing outside root is hashed: links are never followed and paths that leave root are refused (tests: a named path through a link is skipped; paths that are absolute or leave root are refused)"
     }
   ]
 }

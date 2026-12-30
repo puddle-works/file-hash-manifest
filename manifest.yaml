@@ -5,6 +5,9 @@ description: "Create a stable SHA-256 manifest of named files, folders or the fi
 repository: "https://github.com/puddle-works/file-hash-manifest"
 license: MIT
 visibility: public
+labels:
+  - puddleworks
+  - effects-read
 additionalFiles:
   - README.md
   - LICENSE
